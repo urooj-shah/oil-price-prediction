@@ -7,15 +7,29 @@ Urooj Shah — 60300832
 
 ## Overview
 
-This project develops a machine learning pipeline to predict monthly Brent crude oil prices using three data sources: historical price data, global oil production by country, and the Geopolitical Risk (GPR) Index. The model is deployed with a live scoring script that simulates incoming monthly data and feeds a Power BI dashboard.
+This project develops an end-to-end machine learning pipeline to predict monthly changes in Brent crude oil prices using historical price data, geopolitical risk indicators, and oil production data. The analytical focus is on whether geopolitical risk adds incremental signal beyond price history, while the deployment layer demonstrates simulated monthly scoring and scenario-based forecasting for dashboard consumption.
 
 ---
 
 ## Research Question
 
-> Can geopolitical risk indicators improve the prediction of oil price movements beyond what historical price data alone can explain?
+> Can geopolitical risk indicators improve the prediction of monthly Brent crude oil price changes beyond what historical price dynamics alone can explain?
 
 **Finding:** Historical price lags dominate prediction (R² = 0.90). When price dominance is reduced, GPR features contribute a meaningful +0.31 improvement in R², confirming that geopolitical risk is embedded in market dynamics rather than acting as a direct independent predictor.
+
+---
+
+## Stakeholders
+
+The most credible stakeholders for this project are market-facing teams that need directional views on oil price risk rather than exact physical scheduling decisions:
+
+- Commodity trading and market risk teams at integrated energy companies such as Shell and TotalEnergies
+- Trading houses and refiners exposed to Brent-linked positions
+- Airlines and large logistics firms managing fuel-cost risk
+- Government and policy teams in oil-linked economies
+- Banks, hedge funds, and commodity research teams evaluating scenario exposure
+
+In practice, this project is best positioned as a decision-support and scenario analysis tool for risk management, market monitoring, and strategic planning.
 
 ---
 
