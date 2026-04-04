@@ -1,4 +1,4 @@
-"""
+﻿"""
 simulate_scenarios.py
 ---------------------
 Generates realistic scenario-based oil price simulations for the Power BI
@@ -8,34 +8,34 @@ and modelled with event-specific GPR shocks anchored to real starting values.
 Key design decisions
 --------------------
 - GPR multipliers are applied to the INITIAL GPR values (from last_known_data.csv),
-  not the rolling history. This prevents compounding — a 1.6x multiplier always
+  not the rolling history. This prevents compounding â€” a 1.6x multiplier always
   means 1.6x the January 2024 baseline, never 1.6x of last month's already-spiked value.
 - Each scenario runs as a continuous multi-month sequence with distinct phases
-  (escalation → peak → recovery), matching how real geopolitical events unfold.
+  (escalation â†’ peak â†’ recovery), matching how real geopolitical events unfold.
 - All scenarios start from the same baseline price and GPR, so the P&L columns
   are directly comparable across scenarios in Power BI.
 
 Scenarios
 ---------
-1. Baseline          — stable market, no shocks (12 months)
-2. Strait of Hormuz  — Iran blocks oil chokepoint (9 months)
-3. Saudi Supply Cut  — OPEC+ deepens cuts (6 months)
-4. Russia Escalation — renewed conflict, energy infrastructure hit (8 months)
-5. Demand Shock      — global recession, prices collapse (6 months)
+1. Baseline          â€” stable market, no shocks (12 months)
+2. Strait of Hormuz  â€” Iran blocks oil chokepoint (9 months)
+3. Saudi Supply Cut  â€” OPEC+ deepens cuts (6 months)
+4. Russia Escalation â€” renewed conflict, energy infrastructure hit (8 months)
+5. Demand Shock      â€” global recession, prices collapse (6 months)
 
 Output
 ------
 deployment/scenario_predictions.csv
 
 Key columns for Power BI:
-  scenario              — use as slicer
-  date                  — x-axis
-  predicted_price       — main price line
-  cumulative_pnl        — running profit/loss from scenario start
-  profit_loss_per_barrel— monthly P&L
-  pct_change_from_start — % move from starting price
-  phase                 — colour-code escalation/peak/recovery
-  gpr_level             — secondary axis to show risk
+  scenario              â€” use as slicer
+  date                  â€” x-axis
+  predicted_price       â€” main price line
+  cumulative_pnl        â€” running profit/loss from scenario start
+  profit_loss_per_barrelâ€” monthly P&L
+  pct_change_from_start â€” % move from starting price
+  phase                 â€” colour-code escalation/peak/recovery
+  gpr_level             â€” secondary axis to show risk
 
 Usage
 -----
@@ -64,7 +64,7 @@ OUTPUT_PATH    = os.path.join(DEPLOYMENT_DIR, "scenario_predictions.csv")
 np.random.seed(42)  # reproducible output
 
 
-# ── Scenario definitions ──────────────────────────────────────────────────────
+# Scenario definitions
 #
 # price_shock : (mean, std) of monthly price noise in USD/barrel
 #               mean > 0 = upward pressure, mean < 0 = downward pressure
@@ -77,9 +77,9 @@ np.random.seed(42)  # reproducible output
 
 SCENARIOS = {
 
-    # ── 1. Baseline ───────────────────────────────────────────────────────────
+    # 1. Baseline 
     "Baseline": {
-        "description": "Stable market — no major geopolitical shocks",
+        "description": "Stable market â€” no major geopolitical shocks",
         "phases": [
             {
                 "name":            "stable",
@@ -95,12 +95,12 @@ SCENARIOS = {
         ],
     },
 
-    # ── 2. Strait of Hormuz ───────────────────────────────────────────────────
+    # 2. Strait of Hormuz 
     # Iran blocks / threatens the Strait of Hormuz (~20% of global oil supply).
     # Real precedent: 2019 tanker attacks, 2012 Iranian threats.
     # Middle East GPR spikes sharply; US GPR rises (military response).
     "Strait of Hormuz": {
-        "description": "Iran blocks Strait of Hormuz — 20% of global oil supply at risk",
+        "description": "Iran blocks Strait of Hormuz â€” 20% of global oil supply at risk",
         "phases": [
             {
                 "name":            "escalation",
@@ -111,8 +111,8 @@ SCENARIOS = {
                     "GPR":      1.4,
                     "GPRT":     1.6,   # threat component spikes first
                     "GPRA":     1.2,
-                    "GPRC_SAU": 1.5,   # Saudi Arabia — adjacent to strait
-                    "GPRC_EGY": 1.4,   # Egypt — Red Sea / Suez proximity
+                    "GPRC_SAU": 1.5,   # Saudi Arabia â€” adjacent to strait
+                    "GPRC_EGY": 1.4,   # Egypt â€” Red Sea / Suez proximity
                     "GPRC_USA": 1.3,   # US military presence in Gulf
                     "GPRC_RUS": 1.1,   # Russia watches, benefits
                     "GPRC_UKR": 1.0,   # unrelated
@@ -153,12 +153,12 @@ SCENARIOS = {
         ],
     },
 
-    # ── 3. Saudi Supply Cut ───────────────────────────────────────────────────
+    # 3. Saudi Supply Cut 
     # Saudi Arabia leads OPEC+ in deepening voluntary production cuts.
     # Real precedent: 2023 Saudi 1 million bpd voluntary cut.
     # Low GPR (supply decision not conflict) but Saudi GPR slightly elevated.
     "Saudi Supply Cut": {
-        "description": "OPEC+ deepens production cuts — Saudi-led supply squeeze",
+        "description": "OPEC+ deepens production cuts â€” Saudi-led supply squeeze",
         "phases": [
             {
                 "name":            "announcement",
@@ -204,12 +204,12 @@ SCENARIOS = {
         ],
     },
 
-    # ── 4. Russia Escalation ─────────────────────────────────────────────────
-    # Renewed intensity in Russia-Ukraine conflict — energy infrastructure
+    # 4. Russia Escalation 
+    # Renewed intensity in Russia-Ukraine conflict â€” energy infrastructure
     # targeted, Western sanctions tightened, Russian exports disrupted.
     # Real precedent: February 2022 invasion oil shock.
     "Russia Escalation": {
-        "description": "Russia-Ukraine conflict intensifies — energy infrastructure targeted",
+        "description": "Russia-Ukraine conflict intensifies â€” energy infrastructure targeted",
         "phases": [
             {
                 "name":            "escalation",
@@ -222,7 +222,7 @@ SCENARIOS = {
                     "GPRA":     1.4,
                     "GPRC_RUS": 1.8,
                     "GPRC_UKR": 2.0,   # Ukraine directly involved
-                    "GPRC_NOR": 1.2,   # Norway — alternative supplier
+                    "GPRC_NOR": 1.2,   # Norway â€” alternative supplier
                     "GPRC_USA": 1.2,
                     "GPRC_SAU": 1.0,
                 },
@@ -262,12 +262,12 @@ SCENARIOS = {
         ],
     },
 
-    # ── 5. Demand Shock ───────────────────────────────────────────────────────
-    # Global recession — US/China slowdown drives oil demand collapse.
+    # 5. Demand Shock 
+    # Global recession US/China slowdown drives oil demand collapse.
     # Real precedent: 2008-09 financial crisis, COVID April 2020.
     # Low GPR (economic shock, not geopolitical) but prices drop sharply.
     "Demand Shock": {
-        "description": "Global recession — oil demand collapses, prices fall sharply",
+        "description": "Global recession â€” oil demand collapses, prices fall sharply",
         "phases": [
             {
                 "name":            "initial shock",
@@ -315,7 +315,7 @@ SCENARIOS = {
 }
 
 
-# ── Simulation engine ─────────────────────────────────────────────────────────
+# Simulation engine 
 
 def build_feature_row(
     history: pd.DataFrame,
@@ -338,7 +338,7 @@ def build_feature_row(
     price_shock     : (mean, std) price noise in USD/barrel
     gpr_multipliers : scenario-specific multipliers per GPR column
     crisis_flag     : 0 or 1
-    initial_gpr     : Series — the GPR values at scenario start (anchor)
+    initial_gpr     : Series â€” the GPR values at scenario start (anchor)
     """
     prices     = history["Brent_Price"].values
     last_price = float(prices[-1])
@@ -391,7 +391,7 @@ def run_scenario(
     history     = initial_history.copy()
     rows        = []
     start_price = float(history["Brent_Price"].iloc[-1])
-    initial_gpr = history.iloc[-1]   # anchor — GPR multipliers applied to this
+    initial_gpr = history.iloc[-1]   # anchor â€” GPR multipliers applied to this
     cumulative  = 0.0
 
     print(f"\n  Scenario: {scenario_name}")
@@ -405,7 +405,7 @@ def run_scenario(
         gpr_mults   = phase["gpr_multipliers"]
 
         print(f"    Phase: {phase_name:20s} {n_months} months  "
-              f"price μ={price_shock[0]:+.1f}  σ={price_shock[1]:.1f}")
+              f"price Î¼={price_shock[0]:+.1f}  Ïƒ={price_shock[1]:.1f}")
 
         for _ in range(n_months):
             last_date  = history.index[-1]
@@ -446,11 +446,10 @@ def run_scenario(
     return pd.DataFrame(rows)
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
     print("=" * 58)
-    print("  Oil Price Prediction — Scenario Simulation")
+    print("  Oil Price Prediction â€” Scenario Simulation")
     print("=" * 58)
 
     if not os.path.exists(MODEL_PATH):
@@ -477,18 +476,18 @@ def main():
     combined.to_csv(OUTPUT_PATH, index=False)
 
     # Summary table
-    print(f"\n{'─' * 62}")
+    print(f"\n{'â”€' * 62}")
     print(f"{'Scenario':<25} {'Months':>6} {'Start $':>8} {'End $':>8} {'Total P&L':>12}")
-    print(f"{'─' * 62}")
+    print(f"{'â”€' * 62}")
     for name in combined["scenario"].unique():
         s         = combined[combined["scenario"] == name]
         end_price = s["predicted_price"].iloc[-1]
         total_pnl = s["cumulative_pnl"].iloc[-1]
-        arrow     = "▲" if total_pnl >= 0 else "▼"
+        arrow     = "â–²" if total_pnl >= 0 else "â–¼"
         print(f"{name:<25} {len(s):>6} ${start_price:>6.2f} ${end_price:>6.2f}  "
               f"{arrow} ${abs(total_pnl):>8.2f}/bbl")
-    print(f"{'─' * 62}")
-    print(f"\nSaved {len(combined)} rows → {OUTPUT_PATH}")
+    print(f"{'â”€' * 62}")
+    print(f"\nSaved {len(combined)} rows â†’ {OUTPUT_PATH}")
     print("Load scenario_predictions.csv into Power BI.")
     print("Use 'scenario' as a slicer, 'date' on x-axis.\n")
 

@@ -1,4 +1,4 @@
-"""
+﻿"""
 preprocess.py
 -------------
 Loads and cleans the three raw datasets:
@@ -10,13 +10,13 @@ Returns a single merged monthly DataFrame ready for feature engineering.
 
 Usage (standalone):
     python src/preprocess.py
-    → saves data/processed/merged_dataset.csv
+    â†’ saves data/processed/merged_dataset.csv
 """
 
 import pandas as pd
 
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # Major oil-producing countries included in the production dataset.
 # Covers OPEC+ members, major non-OPEC producers, and key chokepoint countries.
@@ -42,14 +42,14 @@ START_DATE = "1987-01-01"   # Earliest date common to all three datasets
 END_DATE   = "2024-01-31"   # Latest date with complete data across all sources
 
 
-# ── Individual loaders ────────────────────────────────────────────────────────
+# â”€â”€ Individual loaders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def load_brent(path: str) -> pd.DataFrame:
     """
     Load daily Brent crude spot prices and resample to monthly averages.
 
-    The raw EIA file has 2 header rows — skiprows=2 skips them.
-    Daily → monthly via mean, indexed by month-end dates.
+    The raw EIA file has 2 header rows â€” skiprows=2 skips them.
+    Daily â†’ monthly via mean, indexed by month-end dates.
 
     Parameters
     ----------
@@ -75,11 +75,11 @@ def load_production(path: str) -> pd.DataFrame:
     convert to thousand barrels per day (kbpd), and forward-fill to monthly.
 
     Conversion: raw 'Oil' column is in cubic metres/year.
-    - Divide by 0.00159 to convert m³ → barrels (1 barrel ≈ 0.159 m³)
-    - Divide by 365 to convert annual → daily
+    - Divide by 0.00159 to convert mÂ³ â†’ barrels (1 barrel â‰ˆ 0.159 mÂ³)
+    - Divide by 365 to convert annual â†’ daily
     - Result is in barrels/day; /1000 not applied (already ~kbpd scale)
 
-    Annual production is forward-filled to monthly frequency — this is
+    Annual production is forward-filled to monthly frequency â€” this is
     appropriate because production figures change slowly and are only
     reported annually in this dataset.
 
@@ -94,10 +94,10 @@ def load_production(path: str) -> pd.DataFrame:
     df = pd.read_csv(path)
     df = df[df["Entity"].isin(COUNTRIES)].copy()
 
-    # Convert annual cubic metres → daily barrels
+    # Convert annual cubic metres â†’ daily barrels
     df["kbpd"] = (df["Oil"] / 0.00159) / 365
 
-    # Pivot from long (Entity, Year) → wide (columns = countries)
+    # Pivot from long (Entity, Year) â†’ wide (columns = countries)
     pivot = df.pivot(index="Year", columns="Entity", values="kbpd")
     pivot.index = pd.to_datetime(pivot.index, format="%Y")
 
@@ -134,7 +134,7 @@ def load_gpr(path: str) -> pd.DataFrame:
     return df
 
 
-# ── Merger ────────────────────────────────────────────────────────────────────
+# â”€â”€ Merger â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def build_merged_dataset(
     brent_path: str,
@@ -189,11 +189,11 @@ def build_merged_dataset(
     assert df.isnull().sum().sum() == 0,     "Null values found after merge"
 
     print(f"Merged dataset: {df.shape[0]} rows x {df.shape[1]} columns")
-    print(f"Date range: {df.index.min().date()} → {df.index.max().date()}")
+    print(f"Date range: {df.index.min().date()} â†’ {df.index.max().date()}")
     return df
 
 
-# ── Entry point ───────────────────────────────────────────────────────────────
+# â”€â”€ Entry point â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 if __name__ == "__main__":
     import os

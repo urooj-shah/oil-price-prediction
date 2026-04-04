@@ -1,202 +1,349 @@
-# Oil Price Prediction: A Geopolitical Risk Analysis
+# Brent Risk Monitor: Geopolitical Risk and Oil Market Nowcasting
 
-**DSAI 4103 — Business Analytics**  
-Urooj Shah — 60300832
-
----
+**DSAI 4103 - Business Analytics**  
+Urooj Shah - 60300832
 
 ## Overview
 
-This project develops an end-to-end machine learning pipeline to predict monthly changes in Brent crude oil prices using historical price data, geopolitical risk indicators, and oil production data. The analytical focus is on whether geopolitical risk adds incremental signal beyond price history, while the deployment layer demonstrates simulated monthly scoring and scenario-based forecasting for dashboard consumption.
+This repository contains an end-to-end oil market monitoring and nowcasting pipeline for **monthly Brent crude oil price changes**. The project combines:
 
----
+- historical Brent price dynamics
+- geopolitical risk indicators
+- oil production context
+- simulated deployment scoring
+- scenario stress testing for dashboard use
+
+The project is framed as a **market-monitoring and nowcasting system**, not a pure long-horizon ex ante forecast. That framing is important because the final model uses contemporaneous market-movement information such as `Brent_pct_change`.
+
+The final output is designed to support a one-page Power BI dashboard for:
+
+- commodity trading teams
+- market risk teams
+- strategy teams at integrated energy companies such as Shell and TotalEnergies
+- trading houses and refiners
+- energy analysts and policy stakeholders
 
 ## Research Question
 
-> Can geopolitical risk indicators improve the prediction of monthly Brent crude oil price changes beyond what historical price dynamics alone can explain?
+> Do geopolitical risk indicators add incremental predictive value for monthly Brent crude oil price changes beyond autoregressive price features in a short-horizon oil market monitoring and nowcasting pipeline?
 
-**Finding:** Historical price lags dominate prediction (R² = 0.90). When price dominance is reduced, GPR features contribute a meaningful +0.31 improvement in R², confirming that geopolitical risk is embedded in market dynamics rather than acting as a direct independent predictor.
+## Final Project Positioning
 
----
+The strongest overall interpretation of the results is:
 
-## Stakeholders
+- historical Brent price dynamics drive most headline predictive accuracy
+- geopolitical risk adds only a small uplift in the full autoregressive setup
+- geopolitical risk becomes much more important when dominant price-history features are reduced
+- GPR is therefore best interpreted as a **contextual regime and disruption signal**, not the main unconditional driver of oil-price prediction
 
-The most credible stakeholders for this project are market-facing teams that need directional views on oil price risk rather than exact physical scheduling decisions:
+## Final Results Summary
 
-- Commodity trading and market risk teams at integrated energy companies such as Shell and TotalEnergies
-- Trading houses and refiners exposed to Brent-linked positions
-- Airlines and large logistics firms managing fuel-cost risk
-- Government and policy teams in oil-linked economies
-- Banks, hedge funds, and commodity research teams evaluating scenario exposure
+### Main untuned benchmark
 
-In practice, this project is best positioned as a decision-support and scenario analysis tool for risk management, market monitoring, and strategic planning.
+| Model | R2 | MAE | RMSE |
+|---|---:|---:|---:|
+| XGBoost: Price + GPR + Production | 0.9069 | 1.0732 | 2.1090 |
+| XGBoost: Price + GPR (Full Lags) | 0.8984 | 1.1230 | 2.2024 |
+| XGBoost: Price Only (Full Lags) | 0.8981 | 1.1693 | 2.2062 |
 
----
+### Main tuned XGBoost comparison
+
+| Model | R2 | MAE | RMSE |
+|---|---:|---:|---:|
+| XGBoost: Price Only (Full Lags) | 0.9321 | 0.8707 | 1.8013 |
+| XGBoost: Price + GPR (Full Lags) | 0.9284 | 0.9817 | 1.8490 |
+| XGBoost: Price + GPR + Production | 0.9214 | 0.9544 | 1.9377 |
+
+### GPR ablation evidence
+
+| Comparison | R2 change |
+|---|---:|
+| Full model: add GPR to price history | +0.0004 |
+| Full model: add production on top of price + GPR | +0.0084 |
+| Reduced model: add GPR after weakening price dominance | +0.2551 |
+
+### Error and bias takeaways
+
+- the `Price + GPR` model beats the `Price Only` model in **17 out of 29 crisis months**
+- crisis-period error is slightly lower with GPR than without it
+- the largest misses are concentrated in extreme shock months such as COVID-19 and the Russia-Ukraine disruption period
 
 ## Repository Structure
 
-```
+```text
 oil-price-prediction/
-│
-├── data/
-│   ├── raw/                        # Original data files (not committed)
-│   │   ├── RBRTEd.xls              # Brent crude daily prices (EIA)
-│   │   ├── oil-production-by-country.csv
-│   │   └── data_gpr_export.xls     # GPR Index (Caldara & Iacoviello)
-│   └── processed/
-│       └── merged_dataset.csv      # Output of preprocess.py
-│
-├── notebooks/
-│   └── project.ipynb               # Full analysis notebook
-│
-├── src/
-│   ├── preprocess.py               # Data loading & merging
-│   ├── features.py                 # Feature engineering
-│   ├── train.py                    # Model training & evaluation
-│   └── score.py                    # Live scoring / simulation script
-│
-├── deployment/
-│   ├── oil_model.pkl               # Trained XGBoost model
-│   ├── last_known_data.csv         # Rolling state for scoring
-│   └── predictions_log.csv        # Cumulative prediction log (Power BI source)
-│
-├── powerbi/
-│   └── dashboard.pbix              # Power BI dashboard file
-│
-├── reports/
-│   └── figures/                    # Exported plots
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+|
+|-- data/
+|   |-- raw/
+|   |   |-- RBRTEd.xls
+|   |   |-- oil-production-by-country.csv
+|   |   `-- data_gpr_export.xls
+|   `-- processed/
+|       |-- merged_dataset.csv
+|       |-- engineered_dataset.csv
+|       |-- merged_oil_market_monthly.csv
+|       `-- oil_market_modeling_dataset.csv
+|
+|-- deployment/
+|   |-- oil_model.pkl
+|   |-- last_known_data.csv
+|   |-- predictions_log.csv
+|   `-- scenario_predictions.csv
+|
+|-- models/
+|   `-- xgb_brent_change_gpr_nowcasting_tuned.pkl
+|
+|-- notebooks/
+|   |-- project.ipynb
+|   `-- project_final.ipynb
+|
+|-- powerbi/
+|   `-- dashboard.pbix
+|
+|-- reports/
+|   `-- figures/
+|
+|-- src/
+|   |-- preprocess.py
+|   |-- features.py
+|   |-- train.py
+|   |-- score.py
+|   `-- simulate_scenarios.py
+|
+|-- requirements.txt
+|-- .gitignore
+`-- README.md
 ```
-
----
 
 ## Data Sources
 
-| Dataset | Source | Coverage |
+| Dataset | Source | Frequency |
 |---|---|---|
-| Brent Crude Spot Price | U.S. Energy Information Administration (EIA) | May 1987 – Mar 2026 (daily) |
-| Oil Production by Country | Our World in Data | 1900 – 2024 (annual) |
-| Geopolitical Risk Index | Caldara & Iacoviello (2022) | 1900 – 2026 (monthly) |
+| Brent crude spot price | U.S. Energy Information Administration (EIA) | Daily, resampled to monthly |
+| Oil production by country | Our World in Data | Annual, forward-filled to monthly |
+| Geopolitical Risk Index | Caldara & Iacoviello | Monthly |
 
----
-
-## Methodology
+## Core Methodology
 
 ### 1. Preprocessing
-- Brent daily prices resampled to monthly averages
-- Production data pivoted to wide format, forward-filled to monthly frequency
-- GPR index filtered to 21 country-level signals covering producers, consumers, and transit chokepoints
-- All datasets merged on month-end index (1987–2024)
 
-### 2. Feature Engineering
-| Feature Group | Features |
-|---|---|
-| Price lags | Brent_lag1, lag3, lag6, lag12 |
-| Rolling averages | Brent_roll3, Brent_roll6 |
-| Price momentum | Brent_pct_change |
-| GPR signals | GPR, GPRT, GPRA + 10 country-level indices + lags |
-| Crisis flag | Binary — 1 during 6 major geopolitical crises |
-| Target | Brent_change (monthly price change in USD) |
+- Brent daily prices are converted to monthly averages
+- production data is filtered to major producing countries, pivoted wide, and forward-filled to monthly frequency
+- GPR data is filtered and aligned to month-end
+- all three sources are merged on the monthly date index
 
-### 3. Modelling
-Four XGBoost models were compared:
+### 2. Feature engineering
 
-| Model | Features | R² |
-|---|---|---|
-| Model 1 — Baseline | Price lags only (full) | 0.901 |
-| Model 2 — GPR added | Price lags + GPR | 0.898 |
-| Model 3 — Reduced baseline | Price lags (lag3, lag6 only) | -0.360 |
-| Model 4 — Reduced + GPR | Reduced lags + GPR | -0.104 |
+Main feature groups:
 
-R² improvement from GPR when price dominance is reduced: **+0.31**
+- Brent lags: `Brent_lag1`, `Brent_lag3`, `Brent_lag6`, `Brent_lag12`
+- rolling averages: `Brent_roll3`, `Brent_roll6`
+- contemporaneous market movement: `Brent_pct_change`
+- GPR features: `GPR`, lagged GPR values, and selected country-level GPR indicators
+- regime indicator: `crisis_flag`
+- volatility features: `Brent_vol3`, `Brent_vol12`
 
-### 4. SHAP Explainability
-TreeExplainer used to identify feature contributions. Price lags dominate in Model 1; GPR features (particularly `GPRC_RUS`, `GPR_lag1`, `crisis_flag`) become the leading drivers in Model 4.
+Main target:
 
-### 5. Bias Analysis
-| Condition | R² | MAE |
-|---|---|---|
-| Normal periods | 0.978 | $0.48 |
-| Crisis periods | 0.855 | $2.33 |
+- `Brent_change` = monthly Brent price change in USD/barrel
 
-The model performs significantly worse during crises — consistent with the unpredictable nature of black swan events.
+Supporting target:
 
----
+- `Brent_abs_change` = absolute monthly Brent price change
 
-## Setup
+### 3. Modeling
 
-### 1. Clone the repo
-```bash
-git clone https://github.com/yourusername/oil-price-prediction.git
-cd oil-price-prediction
-```
+The benchmark section compares:
 
-### 2. Install dependencies
+- naive baselines
+- linear regression and ridge regression
+- XGBoost
+- LightGBM
+- reduced-price ablation models
+
+The final saved notebook artifact is:
+
+- `models/xgb_brent_change_gpr_nowcasting_tuned.pkl`
+
+The deployment simulation model is:
+
+- `deployment/oil_model.pkl`
+
+Both represent the same final project choice: **XGBoost: Price + GPR (Full Lags)**.
+
+### 4. Explainability
+
+SHAP is used to interpret:
+
+- the full-lag `Price + GPR` model
+- the reduced-price `Price + GPR` model
+
+Main SHAP finding:
+
+- price features dominate in the full-lag model
+- GPR features such as `GPRC_UKR`, `GPRC_RUS`, and `GPRC_SAU` become much more prominent in the reduced-price model
+
+### 5. Bias and error analysis
+
+The notebook evaluates performance across:
+
+- crisis periods
+- normal periods
+- high-volatility periods
+- low-volatility periods
+
+This is **market-regime robustness analysis**, not demographic fairness.
+
+## How To Run
+
+### 1. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Add raw data files
-Place the three data files in `data/raw/`:
+### 2. Place raw data in `data/raw/`
+
+Required files:
+
 - `RBRTEd.xls`
 - `oil-production-by-country.csv`
 - `data_gpr_export.xls`
 
-### 4. Train the model
+### 3. Run the notebook
+
+Main notebook:
+
+- `notebooks/project_final.ipynb`
+
+This contains:
+
+- preprocessing
+- feature engineering
+- benchmarking
+- SHAP explainability
+- bias analysis
+- error analysis
+- model saving
+
+### 4. Regenerate processed data and deployment artifacts
+
+If you want to refresh the pipeline from scripts rather than the notebook:
+
 ```bash
 python src/train.py
 ```
-This saves `deployment/oil_model.pkl` and `deployment/last_known_data.csv`.
 
----
+This script:
 
-## Deployment — Live Scoring Demo
+- rebuilds the merged dataset
+- rebuilds the engineered dataset
+- trains the final tuned `Price + GPR (Full Lags)` XGBoost model
+- saves:
+  - `data/processed/merged_dataset.csv`
+  - `data/processed/engineered_dataset.csv`
+  - `deployment/oil_model.pkl`
+  - `deployment/last_known_data.csv`
 
-Each run of `score.py` simulates one new month of incoming data, predicts the price change, and updates the Power BI dashboard source file.
+### 5. Simulate one new scoring run
 
 ```bash
 python src/score.py
 ```
 
-**Expected output:**
-```
-==================================================
-  Oil Price Prediction — Scoring Script
-==================================================
-Model loaded: deployment/oil_model.pkl
-Last known price: $79.34/barrel (January 2024)
+This script:
 
-Simulating new month: February 2024
+- loads `deployment/oil_model.pkl`
+- reads `deployment/last_known_data.csv`
+- simulates one new month of market input
+- predicts the next Brent change
+- appends a row to `deployment/predictions_log.csv`
+- updates `deployment/last_known_data.csv`
 
-────────────────────────────────────────
-  Predicted change: ▲ +$1.82/barrel
-  Predicted price:  $81.16/barrel
-  Simulated actual: $80.44/barrel
-────────────────────────────────────────
+Use this when you want your dashboard’s latest prediction cards to change.
 
-Log updated: deployment/predictions_log.csv
-Refresh Power BI to see the new data point.
+### 6. Generate scenario data
+
+```bash
+python src/simulate_scenarios.py
 ```
 
-Then open Power BI Desktop and click **Refresh** — the new month appears on the dashboard instantly.
+This script generates:
 
----
+- Baseline
+- Strait of Hormuz
+- Saudi Supply Cut
+- Russia Escalation
+- Demand Shock
 
-## Power BI Dashboard
+and writes them to:
 
-The dashboard connects to `deployment/predictions_log.csv` and shows:
-- **Line chart** — predicted vs simulated actual price over time
-- **KPI card** — latest predicted Brent price
-- **KPI card** — predicted monthly change (colour-coded)
-- **Full log table** — all simulated months with timestamps
+- `deployment/scenario_predictions.csv`
 
----
+Use this when you want your scenario visuals in Power BI to refresh.
 
-## Key References
+## Power BI Dashboard Data Sources
 
-- Caldara, D. & Iacoviello, M. (2022). *Measuring Geopolitical Risk.* American Economic Review.
-- U.S. Energy Information Administration — Brent Crude Spot Price
-- Our World in Data — Oil Production by Country
+Recommended imports:
+
+- `data/processed/merged_dataset.csv`
+- `deployment/predictions_log.csv`
+- `deployment/scenario_predictions.csv`
+
+Optional:
+
+- `data/processed/engineered_dataset.csv`
+
+### What each file is used for
+
+`merged_dataset.csv`
+- historical Brent trend
+- GPR trends
+- production context
+- crisis overlays
+
+`predictions_log.csv`
+- latest simulated prediction
+- predicted Brent change
+- predicted Brent price
+- run timestamp
+
+`scenario_predictions.csv`
+- scenario comparison
+- projected price paths
+- cumulative P&L / impact
+
+## Deployment Note
+
+This project simulates deployment locally rather than using a real cloud endpoint. The intended deployment logic is:
+
+- retrain or refresh the model with `train.py`
+- simulate one new monthly score with `score.py`
+- generate updated scenario paths with `simulate_scenarios.py`
+- refresh Power BI
+
+That is sufficient for demonstrating an end-to-end deployment workflow in an academic project without provisioning cloud infrastructure.
+
+## Important Caveats
+
+- this is a **nowcasting and market-monitoring** system, not a pure long-horizon forecast
+- the project uses contemporaneous market-movement information through `Brent_pct_change`
+- `crisis_flag` is useful for retrospective analysis but is not a true ex ante deployment signal
+- scenario outputs should be interpreted as **stress testing and decision support**, not causal certainty
+
+## Key Files To Know
+
+- [project_final.ipynb](notebooks/project_final.ipynb)
+- [train.py](src/train.py)
+- [score.py](src/score.py)
+- [simulate_scenarios.py](src/simulate_scenarios.py)
+- [merged_dataset.csv](data/processed/merged_dataset.csv)
+- [engineered_dataset.csv](data/processed/engineered_dataset.csv)
+- [predictions_log.csv](deployment/predictions_log.csv)
+- [scenario_predictions.csv](deployment/scenario_predictions.csv)
+
+## References
+
+- Caldara, D. and Iacoviello, M. (2022). *Measuring Geopolitical Risk.*
+- U.S. Energy Information Administration - Brent Crude Spot Price
+- Our World in Data - Oil Production by Country
